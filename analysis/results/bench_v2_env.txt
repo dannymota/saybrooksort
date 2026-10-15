@@ -1,0 +1,6 @@
+Apple M5 Max
+Apple clang version 21.0.0 (clang-2100.3.34.2)
+Tue Oct 13 21:20:54 EDT 2026
+load at start: 3.36
+Tue Oct 13 21:29:05 EDT 2026
+load at end: { 2.62 6.00 16.34 }
