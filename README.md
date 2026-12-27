@@ -19,25 +19,25 @@ A stable Las Vegas comparison sort modeled on Yale's residential college system,
 
 ## Deliverables
 
-| | |
-|---|---|
-| `saybrook_sort.mp4` | Sound-of-sorting style video (1080p60, with audio) |
-| `paper/saybrook_sort.pdf` | Paper: design, Yale mapping, proofs, experiments, related work |
-| `saybrook.py` | Python reference, counts comparisons. `saybrook_sort(seq, key=, less=, reverse=, seed=)` |
-| `saybrook.hpp` | C++17 header. `saybrook::sort(first, last[, less[, seed[, params]]])` |
+| Deliverable | Description |
+| :--- | :--- |
+| [`saybrook_sort.mp4`](saybrook_sort.mp4) | Sound-of-sorting style video (1080p60, with audio) |
+| [`paper/saybrook_sort.pdf`](paper/saybrook_sort.pdf) | Paper: design, Yale mapping, proofs, experiments, related work |
+| [`saybrook.py`](saybrook.py) | Python reference, counts comparisons: `saybrook_sort(seq, key=, less=, reverse=, seed=)` |
+| [`saybrook.hpp`](saybrook.hpp) | C++17 header: `saybrook::sort(first, last[, less[, seed[, params]]])` |
 
 ## Layout
 
-```
-saybrook.py, saybrook.hpp   implementations (same comparisons and random draws for a given seed)
-tests/                      core suite, Python↔C++ identity check, fuzzer, adversarial C++ suite (sanitizers)
-analysis/                   exact recurrence, theorem checks, raw results (results/*.json, *.csv)
-bench/                      wall-clock + comparison benchmarks vs libc++, TimSort, merge sort + binary insertion
-video/                      instrumented replay of the reference + sound-of-sorting renderer
-paper/                      Typst sources, figures, generators (make_figures.py, make_results.py)
-design/                     verified Yale fact sheet, the 5 candidate designs, judges' reviews, spec v1.0 (+ errata)
-archive/                    an earlier idea that turned out to be Skiena's melsort (kept for the record)
-```
+| Path | Contents |
+| :--- | :--- |
+| [`saybrook.py`](saybrook.py), [`saybrook.hpp`](saybrook.hpp) | Reference implementations (identical comparisons and random draws per seed) |
+| [`tests/`](tests) | Core suite, Python/C++ cross-check, fuzzer, and sanitizer C++ suite |
+| [`analysis/`](analysis) | Exact recurrence, theorem checks, and raw results (`results/*.json`, `*.csv`) |
+| [`bench/`](bench) | Wall-clock and comparison benchmarks vs `libc++`, TimSort, and merge sort |
+| [`video/`](video) | Instrumented replay of the reference plus sound-of-sorting renderer |
+| [`paper/`](paper) | Typst sources, figures, and generators (`make_figures.py`, `make_results.py`) |
+| [`design/`](design) | Verified Yale fact sheet, 5 candidate designs, judge reviews, and spec v1.0 |
+| [`archive/`](archive) | Earlier idea that turned out to be Skiena's melsort (kept for the record) |
 
 ## Reproduce
 
@@ -45,23 +45,39 @@ The full pipeline is listed in the paper's appendix B. The main entry points:
 
 ```bash
 mkdir -p build
-python3 tests/test_saybrook.py                 # core suite (43,016 cases)
-python3 tests/test_rng.py                      # generator known-answer tests (Python, C++ native, C++ portable)
-python3 tests/xcheck.py                        # Python == C++ (comparisons, draws, permutation)
-python3 tests/fuzz_xcheck.py --cases 3000      # differential fuzzer
-bash tests/cpp_adversarial/run.sh quick        # ASan/UBSan adversarial C++ suite
-python3 analysis/exact.py                      # exact expected comparisons
-python3 bench/py_compare.py 1000 10000 100000  # comparisons vs CPython's sort
-clang++ -std=c++17 -O3 -mcpu=native -DNDEBUG bench/bench.cpp -o build/bench && ./build/bench 100000 1000000
-python3 analysis/provenance.py                 # code hashes + result timestamps
+
+# Core suite (43,016 cases) and RNG known-answer tests
+python3 tests/test_saybrook.py
+python3 tests/test_rng.py
+
+# Python == C++ exact identity check and differential fuzzer
+python3 tests/xcheck.py
+python3 tests/fuzz_xcheck.py --cases 3000
+
+# ASan/UBSan adversarial C++ suite
+bash tests/cpp_adversarial/run.sh quick
+
+# Exact expected comparisons and Python/C++ benchmarks
+python3 analysis/exact.py
+python3 bench/py_compare.py 1000 10000 100000
+clang++ -std=c++17 -O3 -mcpu=native -DNDEBUG bench/bench.cpp -o build/bench
+./build/bench 100000 1000000
+
+# Code hashes and result timestamps
+python3 analysis/provenance.py
 ```
 
-The video, figures and paper need `numpy`, `Pillow`, `matplotlib`, `typst` (Python packages) and `ffmpeg`:
+The video, figures, and paper need `numpy`, `Pillow`, `matplotlib`, `typst` (Python packages) and `ffmpeg`:
 
 ```bash
-python video/make_video.py saybrook_sort.mp4
-python paper/make_figures.py && python3 paper/make_results.py && python3 paper/make_appendix.py
-python -c "import typst; typst.compile('paper/main.typ', output='paper/saybrook_sort.pdf', root='.')"
+python3 video/make_video.py saybrook_sort.mp4
+python3 paper/make_figures.py
+python3 paper/make_results.py
+python3 paper/make_appendix.py
+python3 - <<'PY'
+import typst
+typst.compile("paper/main.typ", output="paper/saybrook_sort.pdf", root=".")
+PY
 ```
 
 ## Honest summary
@@ -69,3 +85,7 @@ python -c "import typst; typst.compile('paper/main.typ', output='paper/saybrook_
 - **Comparisons.** On par with merge sort with binary-insertion leaves, at parity with TimSort at n = 10³ and 0.1–0.5% fewer for 10⁴ ≤ n ≤ 10⁶, and 17–24% fewer than libc++ `std::sort`.
 - **Speed.** On large random inputs it is faster than libc++ `std::sort` with a comparator object for most element types (see the paper's Table 4 for exact ratios, including `std::sort` with its default comparator). It is slower on small inputs, presorted inputs and inputs with few distinct keys, because it is not adaptive by design.
 - **Novelty.** To our knowledge, Saybrook sort is a new member of the samplesort / partition-sort family: an arithmetic admission schedule of equal-sized random classes, with an exact analysis. Its ingredients are classical, and the closest prior work is Cole & Kandathil's partition sort (ESA 2004). See the paper's related-work section.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
