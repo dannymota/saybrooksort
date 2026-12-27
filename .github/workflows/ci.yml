@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  python-and-cpp17:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run Python core suite (43,016 cases)
+        run: python3 tests/test_saybrook.py
+      - name: Run RNG known-answer tests and Python/C++17 exact cross-checks
+        run: |
+          mkdir -p build
+          python3 tests/test_rng.py
+          python3 tests/xcheck.py
+          python3 tests/fuzz_xcheck.py --cases 300
+      - name: Run C++17 API test under ASan and UBSan
+        run: |
+          mkdir -p build
+          clang++ -std=c++17 -O2 -Wall -Wextra -Wno-unused-parameter \
+            -fsanitize=address,undefined -fno-sanitize-recover=all \
+            tests/api_test.cpp -o build/api_test
+          ./build/api_test
