@@ -11,7 +11,11 @@ A stable Las Vegas comparison sort modeled on Yale's residential college system,
    - members that chose the same gap are settled by randomized binary insertion (the "room draw");
    - a comparison-free interleave moves everyone in.
 
-The output never depends on the seed. With the optional sortedness probe off, the number of comparisons has **the same distribution on every input**; the probe only adds a deterministic prefix of at most `n − 1` comparisons. In the single-block configuration the mean follows an exact recurrence, `n log2 n − (1.336…1.347) n` at every evaluated size, and the variance is O(n). For the default blocked configuration the mean is bounded. The worst case is a deterministic `2 n log2 n + 14.17 n` (+ `n − 1` for the probe) for every seed. By default the seed is drawn from OS entropy; pass one for reproducible counts.
+## Key Guarantees
+
+- **Deterministic output:** The sorted result never depends on the random seed.
+- **Input-independent comparisons:** With the optional sortedness probe off, comparison counts follow the same distribution on every input (presorted, reversed, or random). The probe adds at most `n - 1` comparisons.
+- **Expected and worst-case bounds:** In the single-block setup, expected comparisons follow `n log2 n - (1.336..1.347) n` with `O(n)` variance. The worst case is a deterministic `2 n log2 n + 14.17 n` (+ `n - 1` with the probe) for every seed. By default the seed comes from OS entropy; pass an explicit seed for reproducible counts.
 
 ## Deliverables
 
@@ -40,6 +44,7 @@ archive/                    an earlier idea that turned out to be Skiena's melso
 The full pipeline is listed in the paper's appendix B. The main entry points:
 
 ```bash
+mkdir -p build
 python3 tests/test_saybrook.py                 # core suite (43,016 cases)
 python3 tests/test_rng.py                      # generator known-answer tests (Python, C++ native, C++ portable)
 python3 tests/xcheck.py                        # Python == C++ (comparisons, draws, permutation)
